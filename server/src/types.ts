@@ -1,4 +1,7 @@
 import { z } from "zod";
+import OpenAI from "openai";
+
+export type ChatMsg = OpenAI.Chat.Completions.ChatCompletionMessageParam;
 
 export const SlotSchema = z.object({
   id: z.string(),
@@ -15,12 +18,6 @@ export const AppointmentSchema = z.object({
   patientPhone: z.string(),
 });
 export type Appointment = z.infer<typeof AppointmentSchema>;
-
-export const MessageSchema = z.object({
-  role: z.enum(["user", "assistant", "system", "tool"]),
-  content: z.string(),
-});
-export type Message = z.infer<typeof MessageSchema>;
 
 // Tool argument schemas (validated at call-time before touching store)
 export const GetAvailableSlotsArgsSchema = z.object({

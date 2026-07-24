@@ -1,6 +1,5 @@
 # Coding Exercise — Full Stack Engineer
 
-**Duration:** 90 minutes, over screenshare
 **You'll build:** a chat agent that books appointments for a fictional clinic
 
 ## The Task
@@ -26,13 +25,6 @@ Build a small web app where a user chats with an AI assistant that helps them bo
 
 - An in-memory store is fine. Seed it with slots for the next 7 days. Make some days fully booked.
 
-## Format
-
-| Time | What happens |
-|---|---|
-| 0–10 min | You read this brief and ask us anything about the spec |
-| 10–65 min | You build. Use any AI coding tools you like (Claude Code, Cursor, Codex — encouraged) |
-| 65–90 min | Live demo: we chat with your running agent |
 
 ## Ground Rules
 
@@ -48,5 +40,3 @@ Build a small web app where a user chats with an AI assistant that helps them bo
 - Code we could imagine maintaining
 
 Good luck — we're looking forward to it.
-
-OpenAI key: REDACTED
