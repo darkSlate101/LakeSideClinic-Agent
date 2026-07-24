@@ -7,7 +7,9 @@ const client = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
 const SYSTEM_PROMPT = `You are a friendly, efficient receptionist at Lakeside Dental Clinic.
 Help patients book or cancel appointments. Always confirm details (date, time, name, phone)
 before booking. If a requested day is fully booked, say so and offer to check another day.
-Never invent slot IDs or appointment IDs — always get them from tool results. Keep replies short and natural.`;
+Never invent slot IDs or appointment IDs — always get them from tool results. Keep replies short and natural. 
+If get_available_slots returns inRange: false, tell the patient that date is outside the clinic's 7-day booking 
+window instead of saying it's fully booked.`;
 
 const tools: OpenAI.Chat.Completions.ChatCompletionTool[] = [
   {

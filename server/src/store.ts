@@ -7,8 +7,19 @@ const appointments = new Map<string, Appointment>();
 const CLINIC_HOURS = ["09:00", "10:00", "11:00", "14:00", "15:00", "16:00"];
 const FULLY_BOOKED_DAY_OFFSETS = new Set([2, 5]); // e.g. day 3 and day 6 are fully booked
 
+const SEEDED_DAYS = 7;
+let seedStartDate = "";
+
+export function isDateInRange(date: string): boolean {
+  const start = new Date(seedStartDate);
+  const target = new Date(date);
+  const diffDays = Math.round((target.getTime() - start.getTime()) / 86400000);
+  return diffDays >= 0 && diffDays < SEEDED_DAYS;
+}
+
 function seedSlots(): void {
   const today = new Date();
+  seedStartDate = today.toISOString().split("T")[0];
 
   for (let dayOffset = 0; dayOffset < 7; dayOffset++) {
     const date = new Date(today);

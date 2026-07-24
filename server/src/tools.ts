@@ -3,7 +3,7 @@ import {
   BookAppointmentArgsSchema,
   CancelAppointmentArgsSchema,
 } from "./types";
-import { getAvailableSlots, bookSlot, cancelAppointment } from "./store";
+import { getAvailableSlots, bookSlot, cancelAppointment, isDateInRange } from "./store";
 
 export function runGetAvailableSlots(rawArgs: unknown): string {
   const parsed = GetAvailableSlotsArgsSchema.safeParse(rawArgs);
@@ -11,8 +11,9 @@ export function runGetAvailableSlots(rawArgs: unknown): string {
     return JSON.stringify({ error: "Invalid arguments: date must be YYYY-MM-DD." });
   }
 
-  const slots = getAvailableSlots(parsed.data.date);
-  return JSON.stringify({ date: parsed.data.date, availableSlots: slots });
+  const inRange = isDateInRange(parsed.data.date);
+  const slots = inRange ? getAvailableSlots(parsed.data.date) : [];
+  return JSON.stringify({ date: parsed.data.date, inRange, availableSlots: slots });
 }
 
 export function runBookAppointment(rawArgs: unknown): string {
