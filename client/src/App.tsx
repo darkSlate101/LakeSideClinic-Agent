@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import "./App.css";
 
 type ChatMessage = {
@@ -13,6 +13,11 @@ function App() {
   const [input, setInput] = useState("");
   const [sessionId, setSessionId] = useState<string | undefined>(undefined);
   const [loading, setLoading] = useState(false);
+  const bottomRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages, loading]);
 
   async function sendMessage() {
     const trimmed = input.trim();
@@ -59,6 +64,7 @@ function App() {
           </div>
         ))}
         {loading && <div className="message assistant">Typing...</div>}
+        <div ref={bottomRef} />
       </div>
       <div className="chat-input">
         <input
