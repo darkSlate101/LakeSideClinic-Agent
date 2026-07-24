@@ -17,7 +17,7 @@ export function isDateInRange(date: string): boolean {
   return diffDays >= 0 && diffDays < SEEDED_DAYS;
 }
 
-function seedSlots(): void {
+export function seedSlots(): void {
   const today = new Date();
   seedStartDate = today.toISOString().split("T")[0];
 
@@ -38,7 +38,11 @@ function seedSlots(): void {
   }
 }
 
-seedSlots();
+export function resetStore(): void {
+  slots.clear();
+  appointments.clear();
+  seedSlots();
+}
 
 export function getAvailableSlots(date: string): Slot[] {
   return Array.from(slots.values()).filter(

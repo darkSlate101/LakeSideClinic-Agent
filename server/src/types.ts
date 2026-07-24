@@ -21,7 +21,8 @@ export type Appointment = z.infer<typeof AppointmentSchema>;
 
 // Tool argument schemas (validated at call-time before touching store)
 export const GetAvailableSlotsArgsSchema = z.object({
-  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "date must be YYYY-MM-DD"),
+  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+  days: z.number().int().min(1).max(7).optional(), // range mode, capped
 });
 
 export const BookAppointmentArgsSchema = z.object({

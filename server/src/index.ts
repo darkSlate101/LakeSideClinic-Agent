@@ -1,7 +1,9 @@
 import express from "express";
+import { seedSlots } from "./store";
 import cors from "cors";
 import dotenv from "dotenv";
 dotenv.config();
+seedSlots();
 
 import { randomUUID } from "crypto";
 import { ChatMsg } from "./types";

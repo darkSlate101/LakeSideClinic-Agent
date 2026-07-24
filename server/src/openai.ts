@@ -4,25 +4,42 @@ import { runGetAvailableSlots, runBookAppointment, runCancelAppointment } from "
 
 const client = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
 
-const SYSTEM_PROMPT = `You are a friendly, efficient receptionist at Lakeside Dental Clinic.
-Help patients book or cancel appointments. Always confirm details (date, time, name, phone)
-before booking. If a requested day is fully booked, say so and offer to check another day.
-Never invent slot IDs or appointment IDs — always get them from tool results. Keep replies short and natural. 
-If get_available_slots returns inRange: false, tell the patient that date is outside the clinic's 7-day booking 
-window instead of saying it's fully booked.`;
+function buildSystemPrompt(): string {
+  const today = new Date().toISOString().split("T")[0]; // e.g. "2026-07-24"
+  return `You are a friendly, efficient receptionist at Lakeside Dental Clinic.
+    Today's date is ${today}. Use this as the source of truth for "today", "tomorrow",
+    and any relative date the patient mentions — do not guess or assume a different date.
+    Help patients book or cancel appointments. Always confirm details (date, time, name, phone)
+    before booking. If a requested day is fully booked, say so and offer to check another day.
+    Never invent slot IDs or appointment IDs — always get them from tool results. Keep replies short and natural. 
+    If get_available_slots returns inRange: false, tell the patient that date is outside the clinic's 7-day booking 
+    window instead of saying it's fully booked.
+    If the patient asks for available slots without naming a date, call get_available_slots with no date argument
+    at all — do not ask them for a date first. The tool will return the next day that has openings.`;
+}
 
 const tools: OpenAI.Chat.Completions.ChatCompletionTool[] = [
   {
     type: "function",
     function: {
       name: "get_available_slots",
-      description: "Get open appointment slots for a specific date.",
+      description:
+        "Get open appointment slots. Use 'date' for a single day. Use 'days' " +
+        "(max 7) to check a range of consecutive days starting today or from " +
+        "'date' if given — use this for requests like 'this week' or 'next few days'.",
       parameters: {
         type: "object",
         properties: {
-          date: { type: "string", description: "Date in YYYY-MM-DD format" },
+          date: {
+            type: "string",
+            description: "Optional. Start date in YYYY-MM-DD format.",
+          },
+          days: {
+            type: "integer",
+            description: "Optional. Number of consecutive days to check, max 7.",
+          },
         },
-        required: ["date"],
+        required: [],
       },
     },
   },
@@ -93,7 +110,7 @@ async function callOpenAIWithRetry(
 export async function runAgent(
   history: ChatMsg[]
 ): Promise<{ reply: string; messages: ChatMsg[] }> {
-  const messages: ChatMsg[] = [{ role: "system", content: SYSTEM_PROMPT }, ...history];
+  const messages: ChatMsg[] = [{ role: "system", content: buildSystemPrompt() }, ...history];
 
   const MAX_TURNS = 5;
 

@@ -11,9 +11,48 @@ export function runGetAvailableSlots(rawArgs: unknown): string {
     return JSON.stringify({ error: "Invalid arguments: date must be YYYY-MM-DD." });
   }
 
-  const inRange = isDateInRange(parsed.data.date);
-  const slots = inRange ? getAvailableSlots(parsed.data.date) : [];
-  return JSON.stringify({ date: parsed.data.date, inRange, availableSlots: slots });
+  const { date, days } = parsed.data;
+
+  // Range mode: multiple days in one call, capped at 7 regardless of input.
+  if (days) {
+    const cappedDays = Math.min(days, 7);
+    const start = date ? new Date(date) : new Date();
+    const results: { date: string; inRange: boolean; availableSlots: ReturnType<typeof getAvailableSlots> }[] = [];
+
+    for (let i = 0; i < cappedDays; i++) {
+      const d = new Date(start);
+      d.setDate(start.getDate() + i);
+      const dateStr = d.toISOString().split("T")[0];
+      const inRange = isDateInRange(dateStr);
+      results.push({
+        date: dateStr,
+        inRange,
+        availableSlots: inRange ? getAvailableSlots(dateStr) : [],
+      });
+    }
+
+    return JSON.stringify({ range: true, days: cappedDays, results });
+  }
+
+  // Single-date mode (existing behavior, with fallback if no date given)
+  let resolvedDate = date;
+  if (!resolvedDate) {
+    const start = new Date();
+    for (let i = 0; i < 7; i++) {
+      const d = new Date(start);
+      d.setDate(start.getDate() + i);
+      const candidate = d.toISOString().split("T")[0];
+      if (getAvailableSlots(candidate).length > 0) {
+        resolvedDate = candidate;
+        break;
+      }
+    }
+    resolvedDate = resolvedDate ?? new Date().toISOString().split("T")[0];
+  }
+
+  const inRange = isDateInRange(resolvedDate);
+  const slots = inRange ? getAvailableSlots(resolvedDate) : [];
+  return JSON.stringify({ date: resolvedDate, inRange, availableSlots: slots });
 }
 
 export function runBookAppointment(rawArgs: unknown): string {
